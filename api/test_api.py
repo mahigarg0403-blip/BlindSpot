@@ -28,8 +28,8 @@ def make_alert(voiced=False, **changes):
         "alert_id": uuid.uuid4().hex,
         "device_id": "node-1",
         "device_pubkey": b64(bytes(KEY.verify_key)),
-        "ts": datetime.now(main.IST).isoformat(),
-        "event_ts": "2026-11-17T23:04:00+05:30",
+        "ts": "2026-11-17T23:04:00+05:30",
+        "sent_at": datetime.now(main.IST).isoformat(),
         "lat": "28.666500",
         "lon": "77.232700",
         "zone_id": "residential",
@@ -85,7 +85,7 @@ def test_rejections():
     tampered = make_alert()
     tampered["confidence"] = "0.99"
     assert client.post("/api/v1/alerts", json=tampered).status_code == 401
-    old = make_alert(ts="2026-01-01T00:00:00+05:30")
+    old = make_alert(sent_at="2026-01-01T00:00:00+05:30")
     assert client.post("/api/v1/alerts", json=old).status_code == 401
     good = make_alert()
     assert client.post("/api/v1/alerts", json=good).status_code == 201
@@ -95,3 +95,42 @@ def test_rejections():
 
 def test_health():
     assert client.get("/api/v1/health").json()["ok"] is True
+
+
+def make_report(key, n, ts="2026-11-20T23:40:00+05:30"):
+    body = {
+        "report_id": uuid.uuid4().hex,
+        "device_id": f"phone-{n}",
+        "device_pubkey": b64(bytes(key.verify_key)),
+        "ts": ts,
+        "sent_at": datetime.now(main.IST).isoformat(),
+        "lat": "28.668100",
+        "lon": "77.235400",
+        "type": "loud_music",
+    }
+    body["signature"] = b64(key.sign(canonical(body)).signature)
+    return body
+
+
+def send(body):
+    return client.post("/api/v1/reports", json=body).json()
+
+
+def music():
+    return [i for i in client.get("/api/v1/incidents").json() if i["type"] == "loud_music"]
+
+
+def test_ten_devices_make_exactly_one_incident():
+    keys = [SigningKey.generate() for _ in range(11)]
+    assert send(make_report(keys[0], 0, "2026-11-20T15:00:00+05:30")) == {
+        "counted": False, "reason": "legal_hours"}
+    for n in range(9):
+        assert send(make_report(keys[n], n)) == {"counted": True}
+    assert send(make_report(keys[0], 0)) == {"counted": False, "reason": "duplicate"}
+    assert music() == []
+    send(make_report(keys[9], 9))
+    send(make_report(keys[10], 10))
+    [incident] = music()
+    jsonschema.validate(incident, SCHEMA)
+    assert incident["report_count"] == 11
+    assert incident["severity_band"] == "Medium"

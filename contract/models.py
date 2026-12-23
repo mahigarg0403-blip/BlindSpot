@@ -23,8 +23,8 @@ class Alert(Strict):
     alert_id: str
     device_id: str
     device_pubkey: str
-    ts: str        # real time, used for the stale check
-    event_ts: str  # demo clock, used for the rules
+    ts: str       # demo clock, used for the rules
+    sent_at: str  # real time, used for the freshness check
     lat: str = Field(pattern=Decimal6)
     lon: str = Field(pattern=Decimal6)
     zone_id: Zone
@@ -42,8 +42,8 @@ class Report(Strict):
     report_id: str
     device_id: str
     device_pubkey: str
-    ts: str
-    event_ts: str
+    ts: str       # demo clock
+    sent_at: str  # real time
     lat: str = Field(pattern=Decimal6)
     lon: str = Field(pattern=Decimal6)
     type: Literal["loud_music"]
@@ -53,4 +53,4 @@ class Report(Strict):
 
 class ReportResult(Strict):
     counted: bool
-    reason: Literal["received", "legal_hours", "duplicate"]
+    reason: Optional[Literal["legal_hours", "duplicate"]] = None  # only when not counted

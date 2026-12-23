@@ -17,8 +17,8 @@
       "title": "Ts",
       "type": "string"
     },
-    "event_ts": {
-      "title": "Event Ts",
+    "sent_at": {
+      "title": "Sent At",
       "type": "string"
     },
     "lat": {
@@ -58,7 +58,7 @@
     "device_id",
     "device_pubkey",
     "ts",
-    "event_ts",
+    "sent_at",
     "lat",
     "lon",
     "type",

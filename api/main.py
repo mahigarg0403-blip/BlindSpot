@@ -3,7 +3,7 @@ import json
 import os
 import sys
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -16,14 +16,11 @@ sys.path.append(str(CONTRACT))
 
 import db  # noqa: E402
 import models  # noqa: E402  (contract/models.py)
-from signing import verify  # noqa: E402
-
-IST = timezone(timedelta(hours=5, minutes=30))
-STALE_S = 120
+from common import (CONFIG, IST, ZONES, as_ist, check_signed, get_device,  # noqa: E402
+                    parse_time, severity)
+from reports import accept_report  # noqa: E402
 
 RULES = json.loads((CONTRACT / "rules.json").read_text())
-ZONES = json.loads((CONTRACT / "zones.geojson").read_text())
-CONFIG = json.loads((CONTRACT / "config.json").read_text())
 
 db.Base.metadata.create_all(db.engine)
 app = FastAPI(title="Blind Spot API")
@@ -40,25 +37,6 @@ clock_offset = timedelta(0)  # demo clock = real time + offset
 def session():
     with db.Session() as s:
         yield s
-
-
-def as_ist(t: datetime) -> datetime:
-    # SQLite drops the timezone; everything is stored as IST
-    return t.replace(tzinfo=IST) if t.tzinfo is None else t.astimezone(IST)
-
-
-def parse_time(value: str) -> datetime:
-    try:
-        t = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except ValueError:
-        raise HTTPException(422, f"bad timestamp: {value}")
-    if t.tzinfo is None:
-        raise HTTPException(422, "timestamp needs a timezone")
-    return t.astimezone(IST)
-
-
-def severity(duration_s: float, confidence: float, sources: float) -> float:
-    return round(0.4 * min(duration_s / 60, 1) + 0.4 * confidence + 0.2 * min(sources / 3, 1), 2)
 
 
 def band(score: float) -> str:
@@ -132,11 +110,7 @@ async def post_alert(request: Request, s=Depends(session)):
     except (ValueError, ValidationError) as e:
         raise HTTPException(422, str(e))
 
-    # verify what was actually sent, not the re-serialised model
-    if not verify(body):
-        raise HTTPException(401, "bad signature")
-    if abs((datetime.now(IST) - parse_time(alert.ts)).total_seconds()) > STALE_S:
-        raise HTTPException(401, "stale timestamp")
+    check_signed(body, alert.sent_at)
 
     clip = alert.clip
     if clip.present and not (clip.nonce and clip.ciphertext):
@@ -144,15 +118,9 @@ async def post_alert(request: Request, s=Depends(session)):
     if s.get(db.Alert, alert.alert_id):
         raise HTTPException(409, "alert already received")
 
-    device = s.get(db.Device, alert.device_id)
-    if device is None:
-        device = db.Device(device_id=alert.device_id, pubkey=alert.device_pubkey)
-        s.add(device)
-        s.flush()
-    elif device.pubkey != alert.device_pubkey:
-        raise HTTPException(401, "device key does not match")
+    device = get_device(s, alert.device_id, alert.device_pubkey)
 
-    event_ts = parse_time(alert.event_ts)
+    event_ts = parse_time(alert.ts)
     confidence = float(alert.confidence)
     incident = db.Incident(
         incident_id="inc-" + uuid.uuid4().hex[:8],
@@ -187,6 +155,15 @@ async def post_alert(request: Request, s=Depends(session)):
         ))
     s.commit()
     return {"incident_id": incident.incident_id}
+
+
+@app.post("/api/v1/reports")
+async def post_report(request: Request, s=Depends(session)):
+    try:
+        body = await request.json()
+    except ValueError:
+        raise HTTPException(422, "body is not JSON")
+    return accept_report(s, body)
 
 
 @app.get("/api/v1/incidents")
