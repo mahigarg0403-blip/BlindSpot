@@ -1,0 +1,97 @@
+import base64
+import json
+import os
+import tempfile
+import uuid
+from datetime import datetime
+
+os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
+
+import jsonschema
+from fastapi.testclient import TestClient
+from nacl.signing import SigningKey
+
+import main
+from signing import canonical
+
+client = TestClient(main.app)
+KEY = SigningKey.generate()
+SCHEMA = json.loads((main.CONTRACT / "incident.schema.json").read_text())
+
+
+def b64(data):
+    return base64.b64encode(data).decode()
+
+
+def make_alert(voiced=False, **changes):
+    body = {
+        "alert_id": uuid.uuid4().hex,
+        "device_id": "node-1",
+        "device_pubkey": b64(bytes(KEY.verify_key)),
+        "ts": datetime.now(main.IST).isoformat(),
+        "event_ts": "2026-11-17T23:04:00+05:30",
+        "lat": "28.666500",
+        "lon": "77.232700",
+        "zone_id": "residential",
+        "sound_group": "construction",
+        "confidence": "0.82",
+        "duration_s": 15,
+        "rule_id": "R-NIGHT-CONSTRUCTION",
+        "rule_version": "2026.1",
+        "verdict": "ALERT",
+        "clip": {
+            "present": not voiced,
+            "format": None if voiced else "wav",
+            "nonce": None if voiced else "bm9uY2U=",
+            "ciphertext": None if voiced else "c2VjcmV0",
+            "duration_s": 0 if voiced else 15,
+            "withheld_reason": "voice_detected" if voiced else None,
+        },
+        **changes,
+    }
+    body["signature"] = b64(KEY.sign(canonical(body)).signature)
+    return body
+
+
+def test_static_routes_and_clock():
+    assert client.get("/api/v1/rules").json()["version"] == "2026.1"
+    assert len(client.get("/api/v1/zones").json()["features"]) == 3
+    r = client.post("/api/v1/demo/clock", json={"iso": "2026-11-17T23:00:00+05:30"})
+    assert r.json()["iso"].startswith("2026-11-17T23:00")
+
+
+def test_alert_becomes_incident_and_clip_is_protected():
+    r = client.post("/api/v1/alerts", json=make_alert())
+    assert r.status_code == 201, r.text
+    url = f"/api/v1/incidents/{r.json()['incident_id']}"
+    incident = client.get(url).json()
+    jsonschema.validate(incident, SCHEMA)
+    assert incident["ts"] == "2026-11-17T23:04:00+05:30"
+    assert incident["severity"] == 0.49
+    assert incident in client.get("/api/v1/incidents?status=pending").json()
+    assert client.get(url + "/clip").status_code == 403
+    clip = client.get(url + "/clip", headers={"X-Role": "inspector"})
+    assert clip.json()["ciphertext"] == "c2VjcmV0"
+
+
+def test_voiced_alert_has_no_clip():
+    r = client.post("/api/v1/alerts", json=make_alert(voiced=True))
+    url = f"/api/v1/incidents/{r.json()['incident_id']}"
+    assert client.get(url).json()["clip"] == {"present": False, "withheld_reason": "voice_detected"}
+    assert client.get(url + "/clip", headers={"X-Role": "inspector"}).status_code == 404
+
+
+def test_rejections():
+    tampered = make_alert()
+    tampered["confidence"] = "0.99"
+    assert client.post("/api/v1/alerts", json=tampered).status_code == 401
+    old = make_alert(ts="2026-01-01T00:00:00+05:30")
+    assert client.post("/api/v1/alerts", json=old).status_code == 401
+    good = make_alert()
+    assert client.post("/api/v1/alerts", json=good).status_code == 201
+    assert client.post("/api/v1/alerts", json=good).status_code == 409
+    assert client.post("/api/v1/alerts", json={"x": 1}).status_code == 422
+
+
+def test_health():
+    assert client.get("/api/v1/health").json()["ok"] is True
