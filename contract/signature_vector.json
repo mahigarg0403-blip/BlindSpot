@@ -1,0 +1,12 @@
+{
+  "report_id": "test-1",
+  "device_id": "demo",
+  "ts": "2026-12-23T23:00:00+05:30",
+  "lat": "28.665000",
+  "lon": "77.232000",
+  "type": "loud_music",
+  "note": "रात",
+  "level_rel": null,
+  "device_pubkey": "e0m7RtycLW3vsiB6oFkVqKMehw/C43xpiucwfvhKboU=",
+  "signature": "90GOWPIydrvU5nxy/Sl1tqouYG0QxH/SzuBT3CLF+Hh6VEey9tSMEUR/tm+yUlfL3F3tndosICXQRJfyan+UBg=="
+}
