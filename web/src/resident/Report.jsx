@@ -45,7 +45,8 @@ export default function Report() {
       })
       if (!r.ok) throw new Error(`server said ${r.status}`)
       const result = await r.json()
-      setMessage(result.counted === false ? `Not counted: ${result.reason}` : 'Report received.')
+      const reason = result.reason === 'legal_hours' ? 'music is legal at this hour' : result.reason
+      setMessage(result.counted === false ? `Not counted: ${reason}.` : 'Report received.')
     } catch (e) {
       setMessage(`Report not sent (${e.message}). Try again.`)
     }
