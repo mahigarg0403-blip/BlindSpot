@@ -4,3 +4,6 @@ pydantic
 sqlalchemy
 psycopg[binary]
 pynacl
+pytest
+httpx
+jsonschema
