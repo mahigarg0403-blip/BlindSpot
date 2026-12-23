@@ -3,8 +3,10 @@ import json
 import os
 import sys
 import uuid
+from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Literal
 
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -237,4 +239,48 @@ def get_clip(incident_id: str, x_role: str = Header(default=""), s=Depends(sessi
         "nonce": clip.nonce,
         "ciphertext": clip.ciphertext,
         "duration_s": alert.body["clip"]["duration_s"],
+    }
+
+
+ROUTES = {
+    "construction": ["DPCC", "MCD"],
+    "fireworks": ["Police", "DPCC"],
+    "loud_music": ["Police"],
+}
+STATUS = {"approve": "approved", "dismiss": "dismissed"}
+
+
+class Review(BaseModel):
+    decision: Literal["approve", "dismiss"]
+    reviewer: str
+
+
+@app.post("/api/v1/incidents/{incident_id}/review")
+def review(incident_id: str, r: Review, s=Depends(session)):
+    incident = s.get(db.Incident, incident_id)
+    if incident is None:
+        raise HTTPException(404, "no such incident")
+    if incident.status != "pending":
+        raise HTTPException(409, "already reviewed")
+    incident.status = STATUS[r.decision]
+    s.add(db.AuditLog(incident_id=incident_id, role=r.reviewer, action=incident.status))
+    s.commit()
+    return {
+        "incident_id": incident_id,
+        "status": incident.status,
+        # nothing is actually sent in the prototype
+        "routing": ROUTES[incident.type] + ["Resident group"] if r.decision == "approve" else [],
+    }
+
+
+@app.get("/api/v1/stats")
+def stats(s=Depends(session)):
+    """Counts only: no devices, locations or audio."""
+    incidents = s.scalars(select(db.Incident)).all()
+    return {
+        "total": len(incidents),
+        "by_type": Counter(i.type for i in incidents),
+        "by_hour": Counter(str(as_ist(i.ts).hour) for i in incidents),
+        "by_zone": Counter(i.zone_id for i in incidents),
+        "by_status": Counter(i.status for i in incidents),
     }

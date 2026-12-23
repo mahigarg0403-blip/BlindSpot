@@ -167,3 +167,24 @@ def test_far_late_or_different_alerts_stay_separate():
         post_alert(sound_group="fireworks", rule_id="R-FIREWORKS"),
     }
     assert len(ids) == 4
+
+
+def test_review_routes_once_and_stats_count():
+    a = post_alert()
+    b = post_alert(sound_group="fireworks", rule_id="R-FIREWORKS")
+
+    def decide(i, decision):
+        return client.post(f"/api/v1/incidents/{i}/review",
+                           json={"decision": decision, "reviewer": "test"})
+
+    assert decide(a, "approve").json()["routing"] == ["DPCC", "MCD", "Resident group"]
+    assert decide(a, "dismiss").status_code == 409
+    assert decide(b, "dismiss").json()["routing"] == []
+    assert decide("inc-none", "approve").status_code == 404
+    assert decide(b, "maybe").status_code == 422
+    jsonschema.validate(client.get(f"/api/v1/incidents/{a}").json(), SCHEMA)
+    stats = client.get("/api/v1/stats").json()
+    assert stats["total"] == 2
+    assert stats["by_type"] == {"construction": 1, "fireworks": 1}
+    assert stats["by_hour"] == {"23": 2}
+    assert stats["by_status"] == {"approved": 1, "dismissed": 1}
