@@ -35,6 +35,7 @@ app.add_middleware(
 )
 
 clock_offset = timedelta(0)  # demo clock = real time + offset
+demo_zone_id = "residential"  # zone picked in the demo panel
 app.include_router(demo_router)
 
 def session():
@@ -91,17 +92,23 @@ def zones():
 
 class Clock(BaseModel):
     iso: str
+    zone_id: str | None = None  # left out = keep the current zone
 
 
 @app.get("/api/v1/demo/clock")
 def get_clock():
-    return {"iso": (datetime.now(IST) + clock_offset).isoformat(timespec="seconds")}
+    return {
+        "iso": (datetime.now(IST) + clock_offset).isoformat(timespec="seconds"),
+        "zone_id": demo_zone_id,
+    }
 
 
 @app.post("/api/v1/demo/clock")
 def set_clock(clock: Clock):
-    global clock_offset
+    global clock_offset, demo_zone_id
     clock_offset = parse_time(clock.iso) - datetime.now(IST)
+    if clock.zone_id:
+        demo_zone_id = clock.zone_id
     return get_clock()
 
 
