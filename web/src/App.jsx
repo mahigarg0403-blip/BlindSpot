@@ -10,6 +10,10 @@ export default function App() {
       <nav>
         <Link to="/node">Node</Link> | <Link to="/dashboard">Dashboard</Link> |{' '}
         <Link to="/report">Report</Link> | <Link to="/demo">Demo</Link>
+        <Link to="/demo" style={{ position: 'fixed', bottom: 8, left: 8, zIndex: 9999,
+  padding: '4px 10px', borderRadius: 6, background: '#111', color: '#fff' }}>
+  Menu
+</Link>
       </nav>
       <Routes>
         <Route path="/node" element={<Node />} />
