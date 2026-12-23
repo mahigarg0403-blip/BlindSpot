@@ -61,11 +61,17 @@ export default function Demo() {
       <h1 style={{ fontSize: '2rem' }}>Demo control</h1>
       <p>{status}</p>
       {PRESETS.map(([label, iso]) => (
-        <button key={label} onClick={() => run(async () => { await call('/demo/clock', { iso }); return label })}>{label}</button>
+        <button key={label} onClick={() => run(async () => { await call('/demo/clock', { iso, zone_id: zone }); return label })}>{label}</button>
       ))}
       <p>
         <label>Zone{' '}
-          <select value={zone} onChange={e => run(async () => { await call('/demo/zone', { zone_id: e.target.value }); return 'Zone set' })}>
+          <select value={zone} onChange={e => run(async () => {
+  const zone_id = e.target.value
+  await call('/demo/zone', { zone_id })
+  const c = await call('/demo/clock')
+  await call('/demo/clock', { iso: c.iso, zone_id })
+  return 'Zone set'
+})}>
             {zones.map(z => <option key={z}>{z}</option>)}
           </select>
         </label>
