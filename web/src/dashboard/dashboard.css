@@ -12,20 +12,21 @@
 .shown, .legend, .layout .recenter { position: absolute; z-index: 1; font-size: 12px;
   color: #fdf8ee; background: rgba(24,27,26,0.94); border: 1px solid #2c312f;
   border-radius: 8px; padding: 6px 10px; }
-.shown { top: 12px; left: 12px; }
+/* 64px = height of the top nav bar (52px) + a 12px gap */
+.shown { top: 64px; left: 12px; }
 .legend { bottom: 30px; left: 12px; display: flex; gap: 12px; text-transform: capitalize; }
 .legend i, .key i { display: inline-block; width: 9px; height: 9px; margin-right: 5px;
   border-radius: 50%; }
-.layout .recenter { top: 12px; right: 12px; }
+.layout .recenter { top: 64px; right: 12px; }
 .reading .shown, .reading .legend, .layout.reading .recenter,
 .reading .maplibregl-ctrl-group { display: none; }
-.layout .back { position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+.layout .back { position: absolute; top: 64px; left: 50%; transform: translateX(-50%);
   z-index: 2; padding: 9px 18px; border: 0; border-radius: 20px;
   background: #009688; color: white; }
 
-.shade { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center;
+.shade { position: absolute; inset: 52px 0 0; z-index: 2; display: flex; align-items: center;
   justify-content: center; background: rgba(0,0,0,0.35); }
-.book { width: min(1100px, 86vw); height: 86vh; display: flex; flex-direction: column;
+.book { width: min(1100px, 86vw); height: calc(100% - 28px); display: flex; flex-direction: column;
   background: #181b1a; border: 1px solid #2c312f; border-radius: 18px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
 .top, .nav { display: flex; justify-content: space-between; align-items: center;
