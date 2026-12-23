@@ -9,21 +9,21 @@ const routes = { construction: "DPCC and MCD", fireworks: "Police and DPCC", lou
 
 export default function IncidentPanel({ incident: i, time, status, onReview, onZoom, onClose }) {
   return (
-    <section className="drawer">
-      <button className="ghost close" onClick={onClose}>✕</button>
-      <small>{time} · {i.incident_id}</small>
+    <div className="detail">
+      <button className="ghost" onClick={onClose}>← Back to list</button>
       <h2>{i.type.replace("_", " ")}</h2>
-      {i.simulated && <span className="badge sim">Simulated</span>}
+      <small>{time} · {i.incident_id}</small>
+      {i.simulated && <p><span className="badge sim">Simulated</span></p>}
 
       <h4>Rule broken</h4>
-      <p>{rules[i.rule_id]}<br /><small>{i.rule_id}</small></p>
+      <p>{rules[i.rule_id] || i.rule_id}<br /><small>{i.rule_id}</small></p>
 
-      <h4>Severity: {i.severity_band} ({i.severity})</h4>
-      <div className="bar"><div style={{ width: i.severity * 100 + "%" }} /></div>
+      <h4>Severity: {i.severity_band} ({Number(i.severity).toFixed(2)})</h4>
+      <div className="bar"><div style={{ width: Number(i.severity) * 100 + "%" }} /></div>
 
       <h4>Details</h4>
       <p>
-        Confidence: {Math.round(i.confidence * 100)}%<br />
+        Confidence: {Math.round(Number(i.confidence) * 100)}%<br />
         {i.type === "loud_music" ? `Reports: ${i.report_count}` : `Devices: ${i.device_count}`}<br />
         Location: {Number(i.lat).toFixed(4)}, {Number(i.lon).toFixed(4)}<br />
         Zone: {i.zone_id}
@@ -31,9 +31,9 @@ export default function IncidentPanel({ incident: i, time, status, onReview, onZ
 
       <h4>Evidence</h4>
       <p className="muted">
-        {i.clip.present
-          ? "Audio clip available. Player comes with the live API."
-          : i.clip.withheld_reason
+        {i.clip?.present
+          ? "Audio clip available. Player not added yet."
+          : i.clip?.withheld_reason
           ? "Clip withheld: voice detected."
           : "No clip for this incident."}
       </p>
@@ -48,6 +48,6 @@ export default function IncidentPanel({ incident: i, time, status, onReview, onZ
       ) : (
         <p>Status: <b>{status}</b>{status === "approved" && ` · Routed to ${routes[i.type]}`}</p>
       )}
-    </section>
+    </div>
   );
 }
