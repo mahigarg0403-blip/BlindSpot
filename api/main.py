@@ -6,6 +6,9 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from reports import accept_report  # noqa: E402   <- already there
+from demo import router as demo_router  # noqa: E402   <- add
+
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ValidationError
@@ -31,7 +34,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-clock_offset = timedelta(0)  # demo clock = real time + offset
+clock_offset = timedelta(0)        # already there
+app.include_router(demo_router)    # add on the next line
 
 
 def session():
