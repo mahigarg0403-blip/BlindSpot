@@ -1,0 +1,10 @@
+tensorflow
+tensorflow_hub
+librosa
+soundfile
+numpy
+pandas
+scikit-learn
+matplotlib
+datasets
+setuptools<81
