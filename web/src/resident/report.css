@@ -3,3 +3,4 @@
   background: #0f766e; color: #fff; font: 700 1.25rem system-ui, sans-serif; cursor: pointer; }
 .report button:disabled { opacity: .6; }
 .report button:focus-visible { outline: 4px solid #f59e0b; outline-offset: 4px; }
+.report h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 1rem; }
