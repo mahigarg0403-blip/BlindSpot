@@ -5,40 +5,49 @@ const rules = {
   "R-MUSIC-NIGHT": "No loud music between 10 pm and 6 am.",
 };
 
-const routes = {
-  construction: "DPCC and MCD",
-  fireworks: "Police and DPCC",
-  loud_music: "Police",
-};
+const routes = { construction: "DPCC and MCD", fireworks: "Police and DPCC", loud_music: "Police" };
 
-export default function IncidentPanel({ incident, status, onReview, onClose }) {
-  const i = incident;
+export default function IncidentPanel({ incident: i, time, status, onReview, onZoom, onClose }) {
   return (
-    <section className="panel">
-      <button onClick={onClose}>Close</button>
+    <section className="drawer">
+      <button className="ghost close" onClick={onClose}>✕</button>
+      <small>{time} · {i.incident_id}</small>
       <h2>{i.type.replace("_", " ")}</h2>
-      <p><b>{i.rule_id}</b><br />{rules[i.rule_id]}</p>
+      {i.simulated && <span className="badge sim">Simulated</span>}
 
-      <p>Severity: {i.severity} ({i.severity_band})</p>
-      <progress value={i.severity} max="1" />
+      <h4>Rule broken</h4>
+      <p>{rules[i.rule_id]}<br /><small>{i.rule_id}</small></p>
 
+      <h4>Severity: {i.severity_band} ({i.severity})</h4>
+      <div className="bar"><div style={{ width: i.severity * 100 + "%" }} /></div>
+
+      <h4>Details</h4>
       <p>
-        {i.type === "loud_music"
-          ? i.report_count + " reports"
-          : i.device_count + " device(s)"}
+        Confidence: {Math.round(i.confidence * 100)}%<br />
+        {i.type === "loud_music" ? `Reports: ${i.report_count}` : `Devices: ${i.device_count}`}<br />
+        Location: {Number(i.lat).toFixed(4)}, {Number(i.lon).toFixed(4)}<br />
+        Zone: {i.zone_id}
       </p>
 
-      {i.clip.present && <audio controls src="/sample.wav" />}
-      {i.clip.withheld_reason && <p>Clip withheld: voice detected.</p>}
+      <h4>Evidence</h4>
+      <p className="muted">
+        {i.clip.present
+          ? "Audio clip available. Player comes with the live API."
+          : i.clip.withheld_reason
+          ? "Clip withheld: voice detected."
+          : "No clip for this incident."}
+      </p>
 
-      <p>Status: {status}</p>
-      {status === "pending" && (
-        <>
-          <button onClick={() => onReview("approved")}>Approve</button>{" "}
-          <button onClick={() => onReview("dismissed")}>Dismiss</button>
-        </>
+      <button className="ghost wide" onClick={onZoom}>Zoom to pin</button>
+
+      {status === "pending" ? (
+        <div className="row">
+          <button className="approve" onClick={() => onReview("approved")}>Approve</button>
+          <button className="dismiss" onClick={() => onReview("dismissed")}>Dismiss</button>
+        </div>
+      ) : (
+        <p>Status: <b>{status}</b>{status === "approved" && ` · Routed to ${routes[i.type]}`}</p>
       )}
-      {status === "approved" && <p>Routed to: {routes[i.type]}</p>}
     </section>
   );
 }
