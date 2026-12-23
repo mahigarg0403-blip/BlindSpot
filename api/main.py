@@ -20,7 +20,7 @@ import models  # noqa: E402  (contract/models.py)
 from common import (CONFIG, IST, ZONES, as_ist, check_signed, get_device,  # noqa: E402
                     parse_time, severity)
 
-from reports import accept_report  # noqa: E402
+from reports import accept_report, metres  # noqa: E402
 from demo import router as demo_router  # noqa: E402
 
 RULES = json.loads((CONTRACT / "rules.json").read_text())
@@ -112,6 +112,34 @@ def set_clock(clock: Clock):
     return get_clock()
 
 
+def find_open_incident(s, kind: str, ts: datetime, lat: float, lon: float):
+    """A pending incident of this type, close enough in space and time."""
+    window = timedelta(minutes=CONFIG["server"]["merge_window_min"])
+    query = select(db.Incident).where(db.Incident.type == kind, db.Incident.status == "pending")
+    for i in s.scalars(query.order_by(db.Incident.ts.desc())):
+        if metres(i.lat, i.lon, lat, lon) > CONFIG["server"]["merge_radius_m"]:
+            continue
+        alerts = s.scalars(select(db.Alert).where(db.Alert.incident_id == i.incident_id))
+        if any(abs(as_ist(a.event_ts) - ts) <= window for a in alerts):
+            return i
+    return None
+
+
+def rescore(s, i: db.Incident):
+    """Recalculate a device incident from all of its alerts."""
+    alerts = s.scalars(select(db.Alert).where(db.Alert.incident_id == i.incident_id)).all()
+    spans = sorted((as_ist(a.event_ts), as_ist(a.event_ts) + timedelta(seconds=a.body["duration_s"]))
+                   for a in alerts)
+    total, end = timedelta(0), spans[0][0]
+    for start, stop in spans:  # overlapping time counts once
+        total += max(stop - max(start, end), timedelta(0))
+        end = max(end, stop)
+    i.ts = spans[0][0]
+    i.duration_s = int(total.total_seconds())
+    i.confidence = max(float(a.body["confidence"]) for a in alerts)
+    i.severity = severity(i.duration_s, i.confidence, len({a.device_id for a in alerts}))
+
+
 @app.post("/api/v1/alerts", status_code=201)
 async def post_alert(request: Request, s=Depends(session)):
     try:
@@ -131,22 +159,18 @@ async def post_alert(request: Request, s=Depends(session)):
     device = get_device(s, alert.device_id, alert.device_pubkey)
 
     event_ts = parse_time(alert.ts)
-    confidence = float(alert.confidence)
-    incident = db.Incident(
-        incident_id="inc-" + uuid.uuid4().hex[:8],
-        type="fireworks" if alert.sound_group == "fireworks" else "construction",
-        rule_id=alert.rule_id,
-        ts=event_ts,
-        lat=float(alert.lat),
-        lon=float(alert.lon),
-        zone_id=alert.zone_id,
-        confidence=confidence,
-        duration_s=alert.duration_s,
-        severity=severity(alert.duration_s, confidence, 1),
-        simulated=device.simulated,
-    )
-    s.add(incident)
-    s.flush()
+    kind = "fireworks" if alert.sound_group == "fireworks" else "construction"
+    lat, lon = float(alert.lat), float(alert.lon)
+    incident = find_open_incident(s, kind, event_ts, lat, lon)
+    if incident is None:
+        incident = db.Incident(
+            incident_id="inc-" + uuid.uuid4().hex[:8], type=kind, rule_id=alert.rule_id,
+            ts=event_ts, lat=lat, lon=lon, zone_id=alert.zone_id,
+            confidence=float(alert.confidence), duration_s=alert.duration_s,
+            severity=0, simulated=device.simulated)
+        s.add(incident)
+        s.flush()
+    incident.simulated = incident.simulated or device.simulated
     s.add(db.Alert(
         alert_id=alert.alert_id,
         device_id=alert.device_id,
@@ -155,6 +179,7 @@ async def post_alert(request: Request, s=Depends(session)):
         body={**body, "clip": {**body["clip"], "ciphertext": None}},  # audio lives only in clips
     ))
     s.flush()
+    rescore(s, incident)
     if clip.present:
         s.add(db.Clip(
             alert_id=alert.alert_id,

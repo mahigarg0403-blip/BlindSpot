@@ -8,6 +8,7 @@ from datetime import datetime
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
 
 import jsonschema
+import pytest
 from fastapi.testclient import TestClient
 from nacl.signing import SigningKey
 
@@ -17,6 +18,11 @@ from signing import canonical
 client = TestClient(main.app)
 KEY = SigningKey.generate()
 SCHEMA = json.loads((main.CONTRACT / "incident.schema.json").read_text())
+
+
+@pytest.fixture(autouse=True)
+def clean_incidents():
+    client.post("/api/v1/demo/reset")
 
 
 def b64(data):
@@ -134,3 +140,30 @@ def test_ten_devices_make_exactly_one_incident():
     jsonschema.validate(incident, SCHEMA)
     assert incident["report_count"] == 11
     assert incident["severity_band"] == "Medium"
+
+
+def post_alert(**changes):
+    r = client.post("/api/v1/alerts", json=make_alert(**changes))
+    assert r.status_code == 201, r.text
+    return r.json()["incident_id"]
+
+
+def test_nearby_alerts_merge():
+    first = post_alert()
+    assert post_alert(device_id="node-2", ts="2026-11-17T23:08:00+05:30", confidence="0.90") == first
+    incident = client.get(f"/api/v1/incidents/{first}").json()
+    jsonschema.validate(incident, SCHEMA)
+    assert incident["device_count"] == 2
+    assert incident["duration_s"] == 30
+    assert incident["confidence"] == 0.9
+    assert incident["severity"] == 0.69
+
+
+def test_far_late_or_different_alerts_stay_separate():
+    ids = {
+        post_alert(),
+        post_alert(lat="28.670000"),
+        post_alert(ts="2026-11-17T23:30:00+05:30"),
+        post_alert(sound_group="fireworks", rule_id="R-FIREWORKS"),
+    }
+    assert len(ids) == 4
