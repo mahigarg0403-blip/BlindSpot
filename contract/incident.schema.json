@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Incident",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["incident_id", "type", "rule_id", "ts", "lat", "lon", "zone_id", "confidence", "duration_s", "severity", "severity_band", "device_count", "report_count", "status", "clip", "simulated"],
+  "properties": {
+    "incident_id": { "type": "string" },
+    "type": { "enum": ["construction", "fireworks", "loud_music"] },
+    "rule_id": { "enum": ["R-NIGHT-CONSTRUCTION", "R-WINTER-CONSTRUCTION", "R-FIREWORKS", "R-MUSIC-NIGHT"] },
+    "ts": { "type": "string", "format": "date-time" },
+    "lat": { "type": "number" },
+    "lon": { "type": "number" },
+    "zone_id": { "enum": ["residential", "silence", "commercial"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "duration_s": { "type": "number", "minimum": 0 },
+    "severity": { "type": "number", "minimum": 0, "maximum": 1 },
+    "severity_band": { "enum": ["Low", "Medium", "High"] },
+    "device_count": { "type": "integer", "minimum": 0 },
+    "report_count": { "type": "integer", "minimum": 0 },
+    "status": { "enum": ["pending", "approved", "dismissed"] },
+    "clip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present", "withheld_reason"],
+      "properties": {
+        "present": { "type": "boolean" },
+        "withheld_reason": { "enum": ["voice_detected", null] }
+      }
+    },
+    "simulated": { "type": "boolean" }
+  }
+}

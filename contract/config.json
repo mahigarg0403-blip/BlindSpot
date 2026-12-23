@@ -1,0 +1,17 @@
+{
+  "detection": {
+    "window_s": 5,
+    "frame_threshold": 0.45,
+    "frames_needed": 2,
+    "speech_threshold": 0.35,
+    "clip_max_s": 15
+  },
+  "server": {
+    "merge_radius_m": 200,
+    "merge_window_min": 10,
+    "report_threshold": 10,
+    "report_radius_m": 200,
+    "report_window_min": 30,
+    "clip_retention_days": 30
+  }
+}

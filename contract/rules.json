@@ -1,0 +1,77 @@
+{
+  "version": "2026.1",
+  "utc_offset": "+05:30",
+  "evaluation": "First matching rule wins. No match means ALLOWED with rule_id null. Time ranges include the start and exclude the end. Season and dates include both ends.",
+  "rules": [
+    {
+      "id": "R-FIREWORKS-SLOTS",
+      "sounds": [
+        "fireworks"
+      ],
+      "dates": [
+        "2026-11-07",
+        "2026-11-08"
+      ],
+      "times": [
+        [
+          "06:00",
+          "07:00"
+        ],
+        [
+          "20:00",
+          "22:00"
+        ]
+      ],
+      "exclude_zones": [
+        "silence"
+      ],
+      "verdict": "ALLOWED"
+    },
+    {
+      "id": "R-FIREWORKS",
+      "sounds": [
+        "fireworks"
+      ],
+      "verdict": "ALERT"
+    },
+    {
+      "id": "R-WINTER-CONSTRUCTION",
+      "sounds": [
+        "construction",
+        "heavy_engine"
+      ],
+      "season": [
+        "12-10",
+        "01-20"
+      ],
+      "verdict": "ALERT"
+    },
+    {
+      "id": "R-NIGHT-CONSTRUCTION",
+      "sounds": [
+        "construction",
+        "heavy_engine"
+      ],
+      "times": [
+        [
+          "22:00",
+          "06:00"
+        ]
+      ],
+      "verdict": "ALERT"
+    },
+    {
+      "id": "R-MUSIC-NIGHT",
+      "sounds": [
+        "loud_music"
+      ],
+      "times": [
+        [
+          "22:00",
+          "06:00"
+        ]
+      ],
+      "verdict": "ALERT"
+    }
+  ]
+}

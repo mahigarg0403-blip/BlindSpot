@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "sound": "construction",
+    "time": "2026-11-17T15:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 2,
+    "sound": "construction",
+    "time": "2026-11-17T23:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-NIGHT-CONSTRUCTION"
+  },
+  {
+    "id": 3,
+    "sound": "construction",
+    "time": "2026-11-17T21:59:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 4,
+    "sound": "construction",
+    "time": "2026-11-17T22:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-NIGHT-CONSTRUCTION"
+  },
+  {
+    "id": 5,
+    "sound": "construction",
+    "time": "2026-11-18T05:59:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-NIGHT-CONSTRUCTION"
+  },
+  {
+    "id": 6,
+    "sound": "construction",
+    "time": "2026-11-18T06:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 7,
+    "sound": "construction",
+    "time": "2026-12-15T15:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-WINTER-CONSTRUCTION"
+  },
+  {
+    "id": 8,
+    "sound": "construction",
+    "time": "2026-12-15T23:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-WINTER-CONSTRUCTION"
+  },
+  {
+    "id": 9,
+    "sound": "construction",
+    "time": "2026-12-09T15:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 10,
+    "sound": "construction",
+    "time": "2026-12-10T00:00:00+05:30",
+    "zone": "commercial",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-WINTER-CONSTRUCTION"
+  },
+  {
+    "id": 11,
+    "sound": "construction",
+    "time": "2027-01-20T23:59:00+05:30",
+    "zone": "silence",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-WINTER-CONSTRUCTION"
+  },
+  {
+    "id": 12,
+    "sound": "construction",
+    "time": "2027-01-21T12:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 13,
+    "sound": "heavy_engine",
+    "time": "2026-11-17T15:00:00+05:30",
+    "zone": "commercial",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 14,
+    "sound": "heavy_engine",
+    "time": "2026-11-17T23:30:00+05:30",
+    "zone": "commercial",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-NIGHT-CONSTRUCTION"
+  },
+  {
+    "id": 15,
+    "sound": "heavy_engine",
+    "time": "2026-12-23T14:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-WINTER-CONSTRUCTION"
+  },
+  {
+    "id": 16,
+    "sound": "fireworks",
+    "time": "2026-11-17T15:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-FIREWORKS"
+  },
+  {
+    "id": 17,
+    "sound": "fireworks",
+    "time": "2026-11-07T21:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": "R-FIREWORKS-SLOTS"
+  },
+  {
+    "id": 18,
+    "sound": "fireworks",
+    "time": "2026-11-07T21:00:00+05:30",
+    "zone": "silence",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-FIREWORKS"
+  },
+  {
+    "id": 19,
+    "sound": "fireworks",
+    "time": "2026-11-07T06:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": "R-FIREWORKS-SLOTS"
+  },
+  {
+    "id": 20,
+    "sound": "fireworks",
+    "time": "2026-11-07T07:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-FIREWORKS"
+  },
+  {
+    "id": 21,
+    "sound": "fireworks",
+    "time": "2026-11-07T20:00:00+05:30",
+    "zone": "commercial",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": "R-FIREWORKS-SLOTS"
+  },
+  {
+    "id": 22,
+    "sound": "fireworks",
+    "time": "2026-11-07T22:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-FIREWORKS"
+  },
+  {
+    "id": 23,
+    "sound": "fireworks",
+    "time": "2026-11-08T06:30:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": "R-FIREWORKS-SLOTS"
+  },
+  {
+    "id": 24,
+    "sound": "fireworks",
+    "time": "2026-11-09T21:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-FIREWORKS"
+  },
+  {
+    "id": 25,
+    "sound": "fireworks",
+    "time": "2026-12-15T21:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-FIREWORKS"
+  },
+  {
+    "id": 26,
+    "sound": "loud_music",
+    "time": "2026-11-17T15:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 27,
+    "sound": "loud_music",
+    "time": "2026-11-17T22:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-MUSIC-NIGHT"
+  },
+  {
+    "id": 28,
+    "sound": "loud_music",
+    "time": "2026-11-18T05:59:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-MUSIC-NIGHT"
+  },
+  {
+    "id": 29,
+    "sound": "loud_music",
+    "time": "2026-11-18T06:00:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 30,
+    "sound": "loud_music",
+    "time": "2026-12-15T21:59:00+05:30",
+    "zone": "residential",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  }
+]

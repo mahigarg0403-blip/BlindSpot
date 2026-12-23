@@ -1,0 +1,104 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "residential"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.229,
+              28.6635
+            ],
+            [
+              77.2365,
+              28.6635
+            ],
+            [
+              77.2365,
+              28.6695
+            ],
+            [
+              77.229,
+              28.6695
+            ],
+            [
+              77.229,
+              28.6635
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "silence"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.224,
+              28.6635
+            ],
+            [
+              77.229,
+              28.6635
+            ],
+            [
+              77.229,
+              28.6695
+            ],
+            [
+              77.224,
+              28.6695
+            ],
+            [
+              77.224,
+              28.6635
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "zone_id": "commercial"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.233,
+              28.6605
+            ],
+            [
+              77.237,
+              28.6605
+            ],
+            [
+              77.237,
+              28.6635
+            ],
+            [
+              77.233,
+              28.6635
+            ],
+            [
+              77.233,
+              28.6605
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

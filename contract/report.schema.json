@@ -1,0 +1,69 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "report_id": {
+      "title": "Report Id",
+      "type": "string"
+    },
+    "device_id": {
+      "title": "Device Id",
+      "type": "string"
+    },
+    "device_pubkey": {
+      "title": "Device Pubkey",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "string"
+    },
+    "event_ts": {
+      "title": "Event Ts",
+      "type": "string"
+    },
+    "lat": {
+      "pattern": "^-?\\d{1,3}\\.\\d{6}$",
+      "title": "Lat",
+      "type": "string"
+    },
+    "lon": {
+      "pattern": "^-?\\d{1,3}\\.\\d{6}$",
+      "title": "Lon",
+      "type": "string"
+    },
+    "type": {
+      "const": "loud_music",
+      "title": "Type",
+      "type": "string"
+    },
+    "level_rel": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Level Rel"
+    },
+    "signature": {
+      "title": "Signature",
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_id",
+    "device_id",
+    "device_pubkey",
+    "ts",
+    "event_ts",
+    "lat",
+    "lon",
+    "type",
+    "signature"
+  ],
+  "title": "Report",
+  "type": "object"
+}
