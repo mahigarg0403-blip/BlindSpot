@@ -8,7 +8,7 @@ setWorkerUrl(workerUrl);
 const colors = { construction: "#f2a900", fireworks: "#ff6f61", loud_music: "#009688" };
 const home = [77.2327, 28.6655];
 
-export default function MapView({ incidents, selected, focus, drawer, onSelect }) {
+export default function MapView({ incidents, selected, focus, onSelect }) {
   const box = useRef(null);
   const map = useRef(null);
 
@@ -38,10 +38,10 @@ export default function MapView({ incidents, selected, focus, drawer, onSelect }
     if (selected) {
       map.current.flyTo({ center: [Number(selected.lon), Number(selected.lat)], zoom: 16.5 });
     }
-  }, [selected, focus]);
+  }, [selected?.incident_id, focus]);
 
   return (
-    <div className={drawer ? "mapwrap open" : "mapwrap"}>
+    <div className="mapwrap">
       <div ref={box} className="map" />
       <div className="shown">{incidents.length} incidents shown</div>
       <div className="legend">
