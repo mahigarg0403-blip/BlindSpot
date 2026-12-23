@@ -6,8 +6,6 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from reports import accept_report  # noqa: E402   <- already there
-from demo import router as demo_router  # noqa: E402   <- add
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,7 +19,9 @@ import db  # noqa: E402
 import models  # noqa: E402  (contract/models.py)
 from common import (CONFIG, IST, ZONES, as_ist, check_signed, get_device,  # noqa: E402
                     parse_time, severity)
+
 from reports import accept_report  # noqa: E402
+from demo import router as demo_router  # noqa: E402
 
 RULES = json.loads((CONTRACT / "rules.json").read_text())
 
@@ -34,9 +34,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-clock_offset = timedelta(0)        # already there
-app.include_router(demo_router)    # add on the next line
-
+clock_offset = timedelta(0)  # demo clock = real time + offset
+app.include_router(demo_router)
 
 def session():
     with db.Session() as s:
