@@ -16,25 +16,25 @@ export default function Dashboard() {
   const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("newest");
   const [reviews, setReviews] = useState({});
-  const [open, setOpen] = useState(true); // sidebar
+  const [open, setOpen] = useState(true); // floating list
   const [focus, setFocus] = useState(0);  // for "Zoom to pin"
+  const [query, setQuery] = useState(""); // search text
 
   const statusOf = (i) => reviews[i.incident_id] || i.status;
 
-  // map pins follow the type filter
   const ofType = useMemo(
     () => data.filter((i) => type === "all" || i.type === type),
     [type]
   );
 
-  // status filter and sort
-  const shown = useMemo(() => {
-    return ofType
-      .filter((i) => status === "all" || (reviews[i.incident_id] || i.status) === status)
-      .sort((a, b) =>
-        sort === "severity" ? b.severity - a.severity : new Date(b.ts) - new Date(a.ts)
-      );
-  }, [ofType, status, sort, reviews]);
+  const shown = ofType
+    .filter((i) => status === "all" || statusOf(i) === status)
+    .filter((i) =>
+      (i.type.replace("_", " ") + " " + i.incident_id).includes(query.toLowerCase())
+    )
+    .sort((a, b) =>
+      sort === "severity" ? b.severity - a.severity : new Date(b.ts) - new Date(a.ts)
+    );
 
   return (
     <main className="layout">
@@ -43,7 +43,6 @@ export default function Dashboard() {
         <h1>BlindSpot <span>Inspector</span></h1>
         <div className="counts">
           <span><b>{data.length}</b> total</span>
-          <span><b>{data.filter((i) => statusOf(i) === "pending").length}</b> pending</span>
           <span><b>{data.filter((i) => i.severity_band === "High").length}</b> high</span>
         </div>
       </header>
@@ -51,6 +50,13 @@ export default function Dashboard() {
       <div className="body">
         {open && (
           <aside className="side">
+            <input
+              className="search"
+              placeholder="Search type or ID"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+
             <div className="row">
               <select value={type} onChange={(e) => { setType(e.target.value); setSelected(null); }}>
                 <option value="all">All types</option>
@@ -98,6 +104,17 @@ export default function Dashboard() {
           drawer={Boolean(selected)}
           onSelect={setSelected}
         />
+
+        {!selected && (
+          <div className="summary">
+            {["pending", "approved", "dismissed"].map((s) => (
+              <div key={s}>
+                <small>{s}</small>
+                <b>{data.filter((i) => statusOf(i) === s).length}</b>
+              </div>
+            ))}
+          </div>
+        )}
 
         {selected && (
           <IncidentPanel

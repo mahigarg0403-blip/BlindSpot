@@ -12,11 +12,10 @@ export default function MapView({ incidents, selected, focus, drawer, onSelect }
   const box = useRef(null);
   const map = useRef(null);
 
-  // make the map once
   useEffect(() => {
     map.current = new MapLibre({
       container: box.current,
-      style: "https://tiles.openfreemap.org/styles/fiord",
+      style: "https://tiles.openfreemap.org/styles/dark",
       center: home,
       zoom: 15,
     });
@@ -24,7 +23,6 @@ export default function MapView({ incidents, selected, focus, drawer, onSelect }
     return () => map.current.remove();
   }, []);
 
-  // redraw pins when the filter changes
   useEffect(() => {
     const pins = incidents.map((i) => {
       const pin = new Marker({ color: colors[i.type] })
@@ -36,7 +34,6 @@ export default function MapView({ incidents, selected, focus, drawer, onSelect }
     return () => pins.forEach((p) => p.remove());
   }, [incidents]);
 
-  // fly to the chosen incident
   useEffect(() => {
     if (selected) {
       map.current.flyTo({ center: [Number(selected.lon), Number(selected.lat)], zoom: 16.5 });
