@@ -1,0 +1,92 @@
+
+.node {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  color: #14213d;
+  background: #fdf6e9;
+  min-height: 100vh;
+}
+
+.node .state {
+  padding: 1.25rem;
+  border-radius: 12px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.node .state.on {
+  background: #0f766e;
+}
+
+.node .state.off {
+  background: #14213d;
+}
+
+.node .state small {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin-top: 0.4rem;
+}
+
+.node .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  align-items: center;
+}
+
+.node button,
+.node select {
+  font-size: 1rem;
+  padding: 0.6rem 1rem;
+}
+
+.node .meter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.node .meter div {
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.6rem;
+}
+
+.node .meter dt {
+  font-size: 0.8rem;
+}
+
+.node .meter dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.node table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.node th,
+.node td {
+  text-align: left;
+  padding: 0.3rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.node .ok {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.node .bad {
+  color: #b42318;
+  font-weight: 600;
+}
+
