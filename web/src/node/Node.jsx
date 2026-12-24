@@ -1,3 +1,6 @@
+
+import NodePage from './NodePage.jsx';
+
 export default function Node() {
-  return <h1>Blindspot: Node</h1>
+  return <NodePage />;
 }

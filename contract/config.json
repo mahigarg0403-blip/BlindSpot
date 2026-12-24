@@ -1,4 +1,23 @@
 {
+  "version": "2026.1",
+  "window_s": 5,
+  "sample_rate": 16000,
+  "frame_threshold": 0.45,
+  "frames_needed": 2,
+  "speech_threshold": 0.35,
+  "clip_max_windows": 3,
+  "send_after_windows": 1,
+  "labels": {
+    "construction": ["Drill", "Jackhammer", "Hammer", "Power tool", "Sawing"],
+    "heavy_engine": ["Heavy engine (low frequency)"],
+    "fireworks": ["Fireworks", "Firecracker"],
+    "speech": ["Speech", "Child speech, kid speaking", "Conversation", "Narration, monologue", "Babbling", "Shout", "Yell", "Whispering"]
+  },
+  "zones": {
+    "residential": { "type": "residential", "lat": "28.665000", "lon": "77.232000" },
+    "silence": { "type": "silence", "lat": "28.668000", "lon": "77.235000" },
+    "commercial": { "type": "commercial", "lat": "28.662000", "lon": "77.229000" }
+  },
   "detection": {
     "window_s": 5,
     "frame_threshold": 0.45,
