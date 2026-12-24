@@ -3,6 +3,7 @@ import config from '../../../contract/config.json';
 import localRules from '../../../contract/rules.json';
 import { activeClasses, evaluateRules } from './rules.js';
 import { decide, groupScores } from './detect.js';
+import { predictHead } from './head.js';
 import { loadYamnet } from './model.js';
 import { startMic } from './capture.js';
 import { startFile } from './fileMode.js';
@@ -10,7 +11,7 @@ import { createIncidentBuilder } from './incident.js';
 import { API, getJson, sendAlert } from './api.js';
 import { generateDeviceKey } from '../shared/crypto.js';
 import './node.css';
-
+import { runBatchTest } from './batchTest.js';
 const PRESETS = {
   'Tue 6 Oct, 3 pm': '2026-10-06T15:00:00+05:30',
   'Tue 6 Oct, 11 pm': '2026-10-06T23:00:00+05:30',
@@ -147,36 +148,10 @@ console.log('Audio diagnostics:', {
 
   const t0 = performance.now();
 
-  const { frames, classNames } = await yamnet.current.classify(samples);
-  const ranked = classNames
-  .map((name, i) => ({
-    name,
-    score: Math.max(...frames.map((row) => row[i])),
-  }))
-  .sort((a, b) => b.score - a.score)
-  .slice(0, 15);
+  const { frames, embeddings, classNames } =
+    await yamnet.current.classify(samples);
 
-console.table(ranked);
-console.table(
-  ['Drill', 'Jackhammer', 'Hammer', 'Power tool', 'Sawing',
-   'Vehicle', 'Engine', 'Heavy engine (low frequency)']
-    .map(name => {
-      const i = classNames.indexOf(name);
-      return {
-        name,
-        score: i >= 0
-          ? Math.max(...frames.map(row => row[i]))
-          : 'NOT FOUND'
-      };
-    })
-);
-console.log('Audio diagnostics:', {
-  length: samples.length,
-  peak: Math.max(...samples.map((v) => Math.abs(v))),
-  rms: Math.sqrt(
-    samples.reduce((sum, v) => sum + v * v, 0) / samples.length
-  ),
-});
+  // Original YAMNet rule-based result.
   const s = groupScores(
     frames,
     yamnet.current.groups,
@@ -184,19 +159,31 @@ console.log('Audio diagnostics:', {
   );
 
   const testClasses = Object.keys(config.labels);
-  const result = decide(s, testClasses, config);
+  const ruleResult = decide(s, testClasses, config);
+
+  // E's trained classifier result.
+  const headResult = predictHead(
+    frames,
+    embeddings,
+    classNames,
+    yamnet.current.head
+  );
+
+  console.log('YAMNet rule result:', ruleResult);
+  console.log('Trained head result:', headResult);
 
   setScores({
     ...s,
     ms: Math.round(performance.now() - t0),
-    result,
+    result: ruleResult,
+    headResult,
   });
 
-  if (result.voiced) {
-    setMeter((m) => ({ ...m, gated: m.gated + 1 }));
+  if (ruleResult.voiced) {
+    setMeter(m => ({ ...m, gated: m.gated + 1 }));
   }
 
-  // Do not retain test audio or create/send incidents.
+  // File testing never creates or sends alerts.
   samples.fill(0);
 }
 
@@ -273,7 +260,18 @@ useEffect(() => {
     setRunning(true);
     setRun((n) => n + 1);
   }
-
+  async function runEvaluation() {
+  try {
+    setError('');
+    console.clear();
+    console.log('Starting 49-recording batch evaluation...');
+    await runBatchTest(yamnet.current);
+    console.log('Batch evaluation finished.');
+  } catch (e) {
+    setError(`Batch evaluation failed: ${e.message}`);
+    console.error(e);
+  }
+}
   const blocked = !listening && running
     ? evaluateRules(rulebook, 'fireworks', time, zone.type).ruleId : null;
 
@@ -315,7 +313,12 @@ useEffect(() => {
   setFile(selected);
   e.target.value = '';
 }}/>
-</label>
+</label><button
+  onClick={runEvaluation}
+  disabled={!yamnet.current || running || !!file}
+>
+  Run 49-clip evaluation
+</button>
 {file && <p>Selected file: {file.name} · File test starts automatically.</p>} 
       </div>
 
