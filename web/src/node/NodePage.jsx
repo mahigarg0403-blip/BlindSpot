@@ -243,7 +243,7 @@ useEffect(() => {
       audio.current,
       file,
       config.window_s,
-      onFileWindow,
+      onWindow,
       setHeld,
       () => {
         setFile(null);
