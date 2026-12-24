@@ -111,8 +111,8 @@ export default function NodePage() {
     const activeNow = activeClasses(rulebook, time, zone.type);
     if (activeNow.length === 0) { samples.fill(0); return; }
     const t0 = performance.now();
-    const { frames } = await yamnet.current.classify(samples);
-    const ranked = yamnet.current.classNames
+    const { frames, classNames } = await yamnet.current.classify(samples);
+    const ranked = classNames
   .map((name, i) => ({
     name,
     score: Math.max(...frames.map((row) => row[i])),
