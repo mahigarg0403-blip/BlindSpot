@@ -4,6 +4,7 @@ import mock from "./incidents.mock.json";
 import MapView from "./MapView";
 import IncidentPanel from "./IncidentPanel";
 import "./dashboard.css";
+import { ResidentView, GovernmentView } from "./RoleViews";
 
 const API = "https://blindspot-pc70.onrender.com/api/v1/incidents";
 const labels = { connecting: "Connecting...", ok: "Connected", down: "Not responding" };
@@ -29,10 +30,12 @@ export default function Dashboard() {
   const [query, setQuery] = useState("");
   const [reviews, setReviews] = useState({});
   const [focus, setFocus] = useState(0);
+  const [role, setRole] = useState("inspector"); // demo only, not real security
 
   // ask the server again 2 seconds after each reply
   useEffect(() => {
-    if (mode !== "live") return;
+    // government view only needs counts, so it does not fetch incidents
+    if (mode !== "live" || role === "government") return;
     let stopped = false;
     let timer;
     let last = "";
@@ -57,7 +60,7 @@ export default function Dashboard() {
 
     poll();
     return () => { stopped = true; clearTimeout(timer); };
-  }, [mode]);
+  }, [mode, role]);
 
   const data = mode === "mock" ? mock : live;
   const statusOf = (i) => reviews[i.incident_id] || i.status;
@@ -111,6 +114,52 @@ export default function Dashboard() {
     </button>
   );
 
+  const roleSelect = (
+    <select value={role} aria-label="View as" onChange={(e) => {
+      setRole(e.target.value);
+      setSelectedId(null);
+      setMapOpen(false);
+    }}>
+      <option value="inspector">Inspector</option>
+      <option value="resident">Resident group</option>
+      <option value="government">Government</option>
+    </select>
+  );
+
+  const modeSwitch = (
+    <div className="switch">
+      {["mock", "live"].map((m) => (
+        <button key={m} className={mode === m ? "on" : ""} onClick={() => switchMode(m)}>
+          {m}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (role !== "inspector") {
+    return (
+      <main className="layout roles">
+        <div className="wrap">
+          <header>
+            <div>
+              <h1>BlindSpot <span>{role === "resident" ? "Resident group" : "Government"}</span></h1>
+              <div className="status">{mode === "mock" ? "Sample data" : "Live data"} · counts only</div>
+            </div>
+            <div className="actions">{roleSelect}{modeSwitch}</div>
+          </header>
+          {role === "resident" ? (
+            <>
+              {mode === "live" && server !== "ok" && <p className="muted">{labels[server]}</p>}
+              <ResidentView data={data.map((i) => ({ ...i, status: statusOf(i) }))} />
+            </>
+          ) : (
+            <GovernmentView data={data} live={mode === "live"} />
+          )}
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className={mapOpen ? "layout" : "layout reading"}>
       <MapView
@@ -133,13 +182,8 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="actions">
-                <div className="switch">
-                  {["mock", "live"].map((m) => (
-                    <button key={m} className={mode === m ? "on" : ""} onClick={() => switchMode(m)}>
-                      {m}
-                    </button>
-                  ))}
-                </div>
+                {roleSelect}
+                {modeSwitch}
                 <button className="ghost" onClick={() => setMapOpen(true)}>Open map</button>
               </div>
             </header>

@@ -1,0 +1,56 @@
+/* resident and government views */
+.layout.roles { overflow-y: auto; padding: 72px 16px 24px; box-sizing: border-box;
+  background: radial-gradient(circle at 50% 0%, #17302c 0%, #111312 55%); }
+.roles .wrap { width: min(1000px, 100%); margin: 0 auto; }
+.roles header { display: flex; flex-wrap: wrap; justify-content: space-between;
+  align-items: center; gap: 12px; margin-bottom: 18px; }
+.tiles { display: grid; gap: 12px; margin-bottom: 14px; align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+.roles .box { transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.roles .box:hover { transform: translateY(-4px); border-color: #2dd4bf;
+  box-shadow: 0 10px 28px rgba(45, 212, 191, 0.15); }
+
+/* "backwards" keeps a card hidden until its turn, then lets hover work */
+.pop { animation: pop 0.5s ease-out backwards; }
+.grow { transform-origin: left; transition: width 0.6s;
+  animation: grow 0.9s 0.4s ease-out backwards; }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
+@keyframes grow { from { transform: scaleX(0); } }
+
+@media (max-width: 600px) { .roles .three { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .pop, .grow { animation: none; } }
+
+/* capital first letter only, so "am" and "pm" stay small */
+.roles .line { text-transform: none; }
+.roles .line span::first-letter { text-transform: uppercase; }
+
+/* resident: area picker, profile dropdown, report button */
+.picker { max-width: 460px; margin: 30px auto; text-align: center; }
+.areas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.toprow { display: flex; flex-wrap: wrap; justify-content: space-between;
+  align-items: center; gap: 12px; margin-bottom: 14px; }
+.profile { position: relative; }
+.layout.roles .menu { position: absolute; left: 0; top: calc(100% + 6px); z-index: 5;
+  width: 230px; display: grid; gap: 10px; transform: none; }
+.menu label { display: grid; gap: 4px; font-size: 13px; }
+.menu input, .menu select { font: inherit; padding: 8px; border-radius: 8px;
+  color: inherit; background: #111312; border: 1px solid #3a403e; min-width: 0; }
+.layout.roles a.reportlink { background: #0f766e; color: #fff; font-weight: 600;
+  padding: 11px 18px; border-radius: 999px; text-decoration: none; transition: transform 0.2s; }
+.layout.roles a.reportlink:hover { transform: scale(1.05); }
+
+/* government: clickable cards and rows */
+.roles .line, .roles .bar, .roles .bar .grow { display: flex; }
+.roles .line { display: flex; }
+.roles .bar .grow { display: block; height: 100%; }
+.roles .bar { display: block; }
+.layout.roles button.box { text-align: left; font: inherit; cursor: pointer; }
+.roles button.box small, .roles button.box strong { display: block; }
+.layout.roles button.pick { display: block; width: 100%; text-align: left; cursor: pointer;
+  background: transparent; border: 0; padding: 0 4px; border-radius: 8px; font: inherit; color: inherit; }
+.layout.roles button.pick:hover { background: rgba(45, 212, 191, 0.1); }
+.back-cards { margin-bottom: 10px; }
+.roles .bar .grow { background: #2dd4bf; }
+.roles h3::first-letter { text-transform: uppercase; }
+.roles .wrap h2 + .box { margin-bottom: 14px; }
