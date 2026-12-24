@@ -108,8 +108,8 @@
     "sound": "heavy_engine",
     "time": "2026-11-17T23:30:00+05:30",
     "zone": "commercial",
-    "expected_verdict": "ALERT",
-    "expected_rule_id": "R-NIGHT-CONSTRUCTION"
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
   },
   {
     "id": 15,
@@ -238,5 +238,29 @@
     "zone": "residential",
     "expected_verdict": "ALLOWED",
     "expected_rule_id": null
+  },
+  {
+    "id": 31,
+    "sound": "construction",
+    "time": "2026-11-17T23:00:00+05:30",
+    "zone": "commercial",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 32,
+    "sound": "heavy_engine",
+    "time": "2026-11-17T23:00:00+05:30",
+    "zone": "commercial",
+    "expected_verdict": "ALLOWED",
+    "expected_rule_id": null
+  },
+  {
+    "id": 33,
+    "sound": "construction",
+    "time": "2026-12-15T23:00:00+05:30",
+    "zone": "commercial",
+    "expected_verdict": "ALERT",
+    "expected_rule_id": "R-WINTER-CONSTRUCTION"
   }
 ]

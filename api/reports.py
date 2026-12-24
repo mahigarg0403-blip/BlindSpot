@@ -66,7 +66,7 @@ def group(s, row, ts, window):
     # join an incident that is already running nearby
     ids = {r.incident_id for r in recent if r.incident_id}
     incident = next((i for i in (s.get(db.Incident, x) for x in ids)
-                     if metres(i.lat, i.lon, row.lat, row.lon) <= radius), None)
+                     if i.status == "pending" and metres(i.lat, i.lon, row.lat, row.lon) <= radius), None)
     if incident:
         row.incident_id = incident.incident_id
         s.flush()
