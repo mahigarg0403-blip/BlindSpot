@@ -12,7 +12,7 @@ from typing import Literal
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ValidationError
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 CONTRACT = Path(__file__).resolve().parent.parent / "contract"
 sys.path.append(str(CONTRACT))
@@ -43,6 +43,16 @@ app.include_router(demo_router)
 def session():
     with db.Session() as s:
         yield s
+
+
+def purge_expired(s):
+    """Delete clips past their expiry date, not just hide them."""
+    s.execute(delete(db.Clip).where(db.Clip.expires_at <= db.utcnow()))
+    s.commit()
+
+
+with db.Session() as startup:
+    purge_expired(startup)
 
 
 def band(score: float) -> str:
@@ -151,6 +161,7 @@ async def post_alert(request: Request, s=Depends(session)):
         raise HTTPException(422, str(e))
 
     check_signed(body, alert.sent_at)
+    purge_expired(s)
 
     clip = alert.clip
     if clip.present and not (clip.nonce and clip.ciphertext):
@@ -205,6 +216,7 @@ async def post_report(request: Request, s=Depends(session)):
 
 @app.get("/api/v1/incidents")
 def list_incidents(status: str | None = None, s=Depends(session)):
+    purge_expired(s)
     query = select(db.Incident).order_by(db.Incident.ts.desc())
     if status:
         query = query.where(db.Incident.status == status)
@@ -223,6 +235,7 @@ def get_incident(incident_id: str, s=Depends(session)):
 def get_clip(incident_id: str, x_role: str = Header(default=""), s=Depends(session)):
     if x_role != "inspector":
         raise HTTPException(403, "inspector role required")
+    purge_expired(s)
     clip = s.scalar(
         select(db.Clip)
         .where(db.Clip.incident_id == incident_id, db.Clip.expires_at > db.utcnow())
