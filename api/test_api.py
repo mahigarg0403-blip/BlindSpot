@@ -199,3 +199,28 @@ def test_reviewed_incident_takes_no_new_reports():
     assert send(make_report(SigningKey.generate(), "late")) == {"counted": True}
     [same] = music()
     assert same["report_count"] == 10
+
+
+def rows(table):
+    with main.db.Session() as s:
+        return s.scalars(main.select(table)).all()
+
+
+def test_opening_a_clip_writes_one_audit_row():
+    url = f"/api/v1/incidents/{post_alert()}/clip"
+    client.get(url)  # refused, so not logged
+    client.get(url, headers={"X-Role": "inspector"})
+    [row] = rows(main.db.AuditLog)
+    assert (row.role, row.action) == ("inspector", "clip_opened")
+
+
+def test_expired_clips_are_deleted():
+    incident_id = post_alert()
+    with main.db.Session() as s:
+        clip = s.scalar(main.select(main.db.Clip))
+        clip.expires_at = main.db.utcnow() - main.timedelta(seconds=1)
+        s.commit()
+    client.get("/api/v1/incidents")
+    assert rows(main.db.Clip) == []
+    url = f"/api/v1/incidents/{incident_id}/clip"
+    assert client.get(url, headers={"X-Role": "inspector"}).status_code == 404
