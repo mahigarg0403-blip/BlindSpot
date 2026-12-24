@@ -188,3 +188,14 @@ def test_review_routes_once_and_stats_count():
     assert stats["by_type"] == {"construction": 1, "fireworks": 1}
     assert stats["by_hour"] == {"23": 2}
     assert stats["by_status"] == {"approved": 1, "dismissed": 1}
+
+
+def test_reviewed_incident_takes_no_new_reports():
+    for n in range(10):
+        send(make_report(SigningKey.generate(), f"a{n}"))
+    [old] = music()
+    client.post(f"/api/v1/incidents/{old['incident_id']}/review",
+                json={"decision": "dismiss", "reviewer": "test"})
+    assert send(make_report(SigningKey.generate(), "late")) == {"counted": True}
+    [same] = music()
+    assert same["report_count"] == 10

@@ -58,6 +58,9 @@
           "06:00"
         ]
       ],
+      "exclude_zones": [
+        "commercial"
+      ],
       "verdict": "ALERT"
     },
     {
