@@ -39,3 +39,18 @@
 .layout.roles a.reportlink { background: #0f766e; color: #fff; font-weight: 600;
   padding: 11px 18px; border-radius: 999px; text-decoration: none; transition: transform 0.2s; }
 .layout.roles a.reportlink:hover { transform: scale(1.05); }
+
+/* government: clickable cards and rows */
+.roles .line, .roles .bar, .roles .bar .grow { display: flex; }
+.roles .line { display: flex; }
+.roles .bar .grow { display: block; height: 100%; }
+.roles .bar { display: block; }
+.layout.roles button.box { text-align: left; font: inherit; cursor: pointer; }
+.roles button.box small, .roles button.box strong { display: block; }
+.layout.roles button.pick { display: block; width: 100%; text-align: left; cursor: pointer;
+  background: transparent; border: 0; padding: 0 4px; border-radius: 8px; font: inherit; color: inherit; }
+.layout.roles button.pick:hover { background: rgba(45, 212, 191, 0.1); }
+.back-cards { margin-bottom: 10px; }
+.roles .bar .grow { background: #2dd4bf; }
+.roles h3::first-letter { text-transform: uppercase; }
+.roles .wrap h2 + .box { margin-bottom: 14px; }

@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "./roles.css";
 
-const STATS = "https://blindspot-pc70.onrender.com/api/v1/stats";
+const INCIDENTS = "https://blindspot-pc70.onrender.com/api/v1/incidents";
 const colors = { construction: "#f2a900", fireworks: "#ff6f61", loud_music: "#009688" };
 const nice = (text) => String(text).replace("_", " ");
 const hourOf = (i) => Number(i.ts.slice(11, 13));
@@ -51,20 +51,24 @@ function Total({ label, value, delay }) {
 }
 
 // a card with one bar per row
-function Bars({ title, rows, delay }) {
+function Bars({ title, rows, delay, onPick }) {
   const max = Math.max(1, ...rows.map((r) => r[1]));
   return (
     <div className="box pop" style={{ animationDelay: delay + "ms" }}>
       <h3>{title}</h3>
       {rows.length === 0 && <p className="muted">Nothing yet.</p>}
-      {rows.map(([name, n, color]) => (
-        <div key={name}>
-          <p className="line"><span>{nice(name)}</span><b>{n}</b></p>
-          <div className="bar">
-            <div className="grow" style={{ width: (n / max) * 100 + "%", background: color }} />
-          </div>
-        </div>
-      ))}
+      {rows.map(([name, n, color]) => {
+        const Row = onPick ? "button" : "div";
+        return (
+          <Row key={name} className={onPick ? "pick" : undefined}
+            onClick={onPick ? () => onPick(name) : undefined}>
+            <span className="line"><span>{nice(name)}{onPick ? " ›" : ""}</span><b>{n}</b></span>
+            <span className="bar">
+              <span className="grow" style={{ width: (n / max) * 100 + "%", background: color }} />
+            </span>
+          </Row>
+        );
+      })}
     </div>
   );
 }
@@ -185,10 +189,16 @@ function Counts({ data }) {
   );
 }
 
-// Live mode asks the server for counts only, never the incident list
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const clock = (h) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
+// area and hour only: no exact location or minute
+const when = (i) => `${Number(i.ts.slice(8, 10))} ${months[i.ts.slice(5, 7) - 1]}, around ${clock(hourOf(i))}`;
+const placeOf = (i) => areaOf(i) || "Other area";
+
 export function GovernmentView({ data, live }) {
-  const [stats, setStats] = useState(null);
+  const [list, setList] = useState(null);
   const [error, setError] = useState("");
+  const [picked, setPicked] = useState(null); // "all", a sound type, or nothing
 
   useEffect(() => {
     if (!live) return;
@@ -196,14 +206,14 @@ export function GovernmentView({ data, live }) {
     let timer;
     const poll = async () => {
       try {
-        const res = await fetch(STATS);
+        const res = await fetch(INCIDENTS);
         if (!res.ok) throw new Error("server said " + res.status);
         const json = await res.json();
         if (stopped) return;
-        setStats(json);
+        setList(json);
         setError("");
       } catch (err) {
-        if (!stopped) setError("Could not get stats: " + err.message);
+        if (!stopped) setError("Could not get data: " + err.message);
       }
       if (!stopped) timer = setTimeout(poll, 2000);
     };
@@ -211,30 +221,59 @@ export function GovernmentView({ data, live }) {
     return () => { stopped = true; clearTimeout(timer); };
   }, [live]);
 
-  const s = live ? stats : {
-    total: data.length,
-    by_type: count(data, (i) => i.type),
-    by_zone: count(data, (i) => i.zone_id),
-    by_hour: count(data, hourOf),
-  };
+  const all = live ? list : data;
+  if (!all) return <p className="muted">{error || "Connecting... this can take a minute."}</p>;
 
-  if (!s) return <p className="muted">{error || "Connecting... this can take a minute."}</p>;
+  if (picked) {
+    const shown = picked === "all" ? all : all.filter((i) => i.type === picked);
+    const newest = [...shown].sort((a, b) => b.ts.localeCompare(a.ts));
+    return (
+      <div key={picked}>
+        <button className="back-cards" onClick={() => setPicked(null)}>← Back</button>
+        <h2>{picked === "all" ? "Where incidents happened" : nice(picked)}</h2>
+        {picked === "all" && (
+          <Bars title="By area" delay={0}
+            rows={Object.entries(count(shown, placeOf)).sort((a, b) => b[1] - a[1])} />
+        )}
+        {newest.length === 0 && <p className="muted">Nothing yet.</p>}
+        <div className="tiles">
+          {newest.map((i, n) => (
+            <div className="box pop" key={i.incident_id} style={{ animationDelay: n * 80 + "ms" }}>
+              <h3 style={{ color: colors[i.type] }}>{nice(i.type)}</h3>
+              <p>{when(i)}</p>
+              <p className="muted">{placeOf(i)} · {i.zone_id}{i.simulated ? " · simulated" : ""}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
-  const hours = Object.entries(s.by_hour)
+  const byHour = count(all, hourOf);
+  const top = Math.max(0, ...Object.values(byHour));
+  const peaks = Object.keys(byHour).filter((h) => byHour[h] === top).map(Number);
+  const hours = Object.entries(byHour)
     .sort((a, b) => Number(a[0]) - Number(b[0]))
-    .map(([h, n]) => [h + ":00", n]);
+    .map(([h, n]) => [clock(Number(h)), n]);
 
   return (
     <>
       {error && live && <p className="muted">{error}</p>}
       <div className="three">
-        <Total label="Total incidents" value={s.total} delay={0} />
-        <Total label="Zones with incidents" value={Object.keys(s.by_zone).length} delay={90} />
-        <Total label="Sound types" value={Object.keys(s.by_type).length} delay={180} />
+        <button className="box pop" onClick={() => setPicked("all")}>
+          <small>Total incidents · see where ›</small>
+          <CountUp to={all.length} />
+        </button>
+        <Total label="Zones with incidents" value={Object.keys(count(all, (i) => i.zone_id)).length} delay={90} />
+        <div className="box pop" style={{ animationDelay: "180ms" }}>
+          <small>Peak hour{peaks.length > 1 ? "s" : ""}</small>
+          <strong>{peaks.length ? peaks.map(clock).join(", ") : "–"}</strong>
+        </div>
       </div>
       <div className="tiles">
-        <Bars title="By type" delay={270} rows={typeRows(s.by_type)} />
-        <Bars title="By zone" delay={360} rows={Object.entries(s.by_zone)} />
+        <Bars title="By type · tap for details" delay={270}
+          rows={typeRows(count(all, (i) => i.type))} onPick={setPicked} />
+        <Bars title="By zone" delay={360} rows={Object.entries(count(all, (i) => i.zone_id))} />
         <Bars title="By hour" delay={450} rows={hours} />
       </div>
     </>
